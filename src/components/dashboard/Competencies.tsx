@@ -1,63 +1,97 @@
 "use client";
 
 import { useState } from "react";
-import { Cpu, Database, HardDrive, ShieldCheck, Terminal, Award } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-
-interface Skill {
-  name: string;
-  level: "Expert" | "Proficient" | "Familiar";
-  description: string;
-}
+import { 
+  Code2, 
+  Layout, 
+  Database, 
+  Wrench, 
+  Terminal, 
+  BookOpen,
+  Library
+} from "lucide-react";
+import { motion, AnimatePresence, Variants } from "framer-motion";
 
 interface SkillCategory {
   id: string;
   title: string;
   icon: React.ReactNode;
-  skills: Skill[];
+  skills: string[];
 }
 
 export default function Competencies() {
-  const [activeCategory, setActiveCategory] = useState<string>("ai-ml");
+  const [activeCategory, setActiveCategory] = useState<string>("languages");
 
+  // Staggered reveal animation variants
+  const gridVariants: Variants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
+  };
+
+  const cardVariants: Variants = {
+    hidden: { opacity: 0, y: 12, filter: "blur(3px)" },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: { duration: 0.35, ease: "easeOut" },
+    },
+  };
+
+  // Exact skills from latest resume
   const categories: SkillCategory[] = [
     {
-      id: "ai-ml",
-      title: "AI & Machine Learning",
-      icon: <Cpu className="h-4 w-4" />,
+      id: "languages",
+      title: "Programming Languages",
+      icon: <Code2 className="h-4 w-4" />,
+      skills: ["Python", "Java", "JavaScript", "C", "C++", "HTML", "CSS"],
+    },
+    {
+      id: "frameworks",
+      title: "Frameworks & Technologies",
+      icon: <Layout className="h-4 w-4" />,
       skills: [
-        { name: "PyTorch", level: "Expert", description: "Deep learning models, CNNs, RNNs, and custom tensor layers." },
-        { name: "TensorFlow", level: "Proficient", description: "Model quantization and browser inference setups." },
-        { name: "Scikit-Learn", level: "Expert", description: "Regression, clustering algorithms, and feature engineering." },
-        { name: "NumPy & Pandas", level: "Expert", description: "Complex matrix manipulation and data frame pipelines." },
-        { name: "HuggingFace", level: "Proficient", description: "Fine-tuning transformer models and NLP embeddings." },
-        { name: "LLM Orchestration", level: "Proficient", description: "Prompt flow templates, context indexing, and agent logic." },
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "NestJS",
+        "Tauri",
+        "REST APIs",
+        "WebSockets",
       ],
     },
     {
-      id: "backend",
-      title: "Backend & Full Stack",
+      id: "databases",
+      title: "Databases",
       icon: <Database className="h-4 w-4" />,
-      skills: [
-        { name: "Python", level: "Expert", description: "Backend APIs, scientific computing, and system scripts." },
-        { name: "TypeScript", level: "Expert", description: "Type-safe Next.js routing, React nodes, and backend contracts." },
-        { name: "Go", level: "Proficient", description: "Concurrent log queues, web sockets, and system utilities." },
-        { name: "FastAPI", level: "Expert", description: "Asynchronous REST endpoints, automated schemas, and middleware." },
-        { name: "Next.js", level: "Expert", description: "RSC rendering layouts, dynamic routes, and middleware caching." },
-        { name: "PostgreSQL", level: "Proficient", description: "Relational query optimization, indexes, and schema design." },
-      ],
+      skills: ["MongoDB", "PostgreSQL", "SQL"],
     },
     {
-      id: "infrastructure",
-      title: "Systems & Infrastructure",
-      icon: <HardDrive className="h-4 w-4" />,
+      id: "tools",
+      title: "Developer Tools",
+      icon: <Wrench className="h-4 w-4" />,
+      skills: ["Git", "GitHub", "VS Code"],
+    },
+    {
+      id: "libraries",
+      title: "Libraries",
+      icon: <Library className="h-4 w-4" />,
+      skills: ["Pandas", "NumPy"],
+    },
+    {
+      id: "concepts",
+      title: "Core Concepts",
+      icon: <BookOpen className="h-4 w-4" />,
       skills: [
-        { name: "Docker", level: "Proficient", description: "Multi-stage container builds, system images, and composition." },
-        { name: "Kubernetes", level: "Familiar", description: "Local clustered service scaling and deployment descriptors." },
-        { name: "Apache Kafka", level: "Proficient", description: "Distributed message event brokers and stream queues." },
-        { name: "Redis Cache", level: "Expert", description: "Key-value cache storage, token sessions, and memory buffers." },
-        { name: "Git", level: "Expert", description: "Branching strategies, conflict merge hooks, and clean histories." },
-        { name: "Linux Bash", level: "Proficient", description: "Server deployment configuration and automation scripts." },
+        "Data Structures & Algorithms",
+        "Object-Oriented Programming",
+        "DBMS",
+        "Operating Systems",
+        "Computer Networks",
       ],
     },
   ];
@@ -65,72 +99,88 @@ export default function Competencies() {
   const currentCategory = categories.find((c) => c.id === activeCategory) || categories[0];
 
   return (
-    <section id="competencies" className="py-20 px-6 md:px-12 max-w-6xl mx-auto border-b border-border/40">
-      <div className="mb-12">
-        <h2 className="text-3xl font-bold tracking-tight mb-2">Technical Competency Matrix</h2>
-        <p className="text-muted-foreground text-sm max-w-xl">
-          Core technologies categorized by engineering focus layers. Select filters to scan detailed qualifications.
+    <section id="competencies" className="py-24 px-6 md:px-12 max-w-6xl mx-auto border-b border-cyan-500/20 select-none bg-transparent">
+      
+      {/* Section Header */}
+      <div className="mb-16">
+        <span className="text-[10px] font-mono tracking-widest text-[#00F5FF] uppercase bg-[#00F5FF]/10 px-2.5 py-1 rounded-md border border-cyan-500/30">
+          TECHNICAL SKILLS
+        </span>
+        <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight heading-gradient mt-4">
+          Technical Skills
+        </h2>
+        <p className="text-[#94A3B8] text-sm max-w-xl mt-2 leading-relaxed font-sans">
+          Comprehensive technical skill set verified by project implementations, coursework, and practical experience.
         </p>
       </div>
 
-      {/* Responsive Tab Bar Controls */}
-      <div className="flex overflow-x-auto gap-2 pb-3 mb-8 border-b border-border/40 scrollbar-none no-print">
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            onClick={() => setActiveCategory(category.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-all duration-150 border focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
-              activeCategory === category.id
-                ? "bg-primary text-primary-foreground border-transparent shadow-sm"
-                : "bg-secondary/20 hover:bg-secondary/50 border-border text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {category.icon}
-            <span>{category.title}</span>
-          </button>
-        ))}
+      {/* Grid Matrix Container */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        {/* Left Column Category Tabs (4 Columns) */}
+        <nav className="lg:col-span-4 flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-1 pb-3 lg:pb-0 border-b lg:border-b-0 border-cyan-500/20 no-print scrollbar-none">
+          {categories.map((category) => {
+            const isActive = activeCategory === category.id;
+            return (
+              <button
+                key={category.id}
+                onClick={() => setActiveCategory(category.id)}
+                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-left transition-all duration-200 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF] ${
+                  isActive
+                    ? "bg-[#00F5FF]/10 border-[#00F5FF]/40 text-[#00F5FF] shadow-[0_0_15px_rgba(0,245,255,0.15)]"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#0F172A]/50"
+                }`}
+              >
+                <div className="flex items-center gap-3 text-xs font-mono font-medium">
+                  {category.icon}
+                  <span>{category.title}</span>
+                </div>
+                {isActive && (
+                  <span className="hidden lg:block h-1.5 w-1.5 rounded-full bg-[#00F5FF] shadow-[0_0_8px_#00F5FF]" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right Column Skills Display Cards (8 Columns) */}
+        <div className="lg:col-span-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeCategory}
+              variants={gridVariants}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            >
+              {currentCategory.skills.map((skillName) => (
+                <motion.div
+                  key={skillName}
+                  variants={cardVariants}
+                  whileHover={{ y: -2 }}
+                  className="card-dark p-4 rounded-xl flex items-center justify-between gap-3 shadow-sm hover:border-[#00F5FF]/50 transition-all"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-[#0F172A] border border-cyan-500/20 text-[#00F5FF]">
+                      <Terminal className="h-4 w-4" />
+                    </div>
+                    <span className="text-xs font-mono font-bold text-[#F8FAFC]">
+                      {skillName}
+                    </span>
+                  </div>
+
+                  <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/30">
+                    Verified
+                  </span>
+                </motion.div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
       </div>
 
-      {/* Grid Content Matrix */}
-      <motion.div
-        layout
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-      >
-        <AnimatePresence mode="popLayout">
-          {currentCategory.skills.map((skill) => (
-            <motion.div
-              layout
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.18 }}
-              key={skill.name}
-              className="group border border-border bg-card p-4 rounded-lg hover:border-primary/40 hover:shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:outline-none"
-              tabIndex={0}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm font-mono">
-                  {skill.name}
-                </h3>
-                <span
-                  className={`text-[9px] font-mono px-2 py-0.5 rounded border ${
-                    skill.level === "Expert"
-                      ? "bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border-emerald-500/20"
-                      : skill.level === "Proficient"
-                      ? "bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 border-indigo-500/20"
-                      : "bg-zinc-500/10 text-zinc-500 border-zinc-500/20"
-                  }`}
-                >
-                  {skill.level}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {skill.description}
-              </p>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
     </section>
   );
 }

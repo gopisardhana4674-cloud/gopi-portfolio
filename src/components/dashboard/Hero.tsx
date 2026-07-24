@@ -1,134 +1,243 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FileText, Mail, Github, Linkedin, MapPin, Calendar, Terminal } from "lucide-react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { Github, Linkedin, Mail, FileText, Download, Eye } from "lucide-react";
+import { motion, useMotionValue, useMotionTemplate, Variants } from "framer-motion";
 
-export default function Hero() {
+interface HeroProps {
+  onPreviewResume?: () => void;
+}
+
+// Custom Magnetic Button Wrapper to implement premium micro-motion cursor-attract triggers
+function MagneticButton({
+  children,
+  className,
+  onClick,
+  href,
+  download,
+  target,
+  rel,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+  href?: string;
+  download?: boolean | string;
+  target?: string;
+  rel?: string;
+}) {
+  const buttonRef = useRef<HTMLButtonElement & HTMLAnchorElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!buttonRef.current) return;
+    const { clientX, clientY } = e;
+    const { left, top, width, height } = buttonRef.current.getBoundingClientRect();
+    const centerX = left + width / 2;
+    const centerY = top + height / 2;
+    
+    // Pull coordinates slightly (30% coefficient)
+    x.set((clientX - centerX) * 0.3);
+    y.set((clientY - centerY) * 0.3);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  const buttonProps = {
+    ref: buttonRef,
+    className: className,
+    onMouseMove: handleMouseMove,
+    onMouseLeave: handleMouseLeave,
+    style: { x, y, willChange: "transform" },
+    onClick: onClick,
+  };
+
+  if (href) {
+    return (
+      <motion.a
+        href={href}
+        download={download}
+        target={target}
+        rel={rel}
+        {...(buttonProps as any)}
+      >
+        {children}
+      </motion.a>
+    );
+  }
+
+  return (
+    <motion.button type="button" {...(buttonProps as any)}>
+      {children}
+    </motion.button>
+  );
+}
+
+export default function Hero({ onPreviewResume }: HeroProps = {}) {
   const [copied, setCopied] = useState(false);
-  const emailAddress = "gopisardhana@gmail.com"; // Placed dynamically in specs
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText(emailAddress);
+    navigator.clipboard.writeText("gopisardhana4674@gmail.com");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleScrollToProjects = () => {
+    const projectsSection = document.getElementById("projects");
+    if (projectsSection) {
+      projectsSection.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  // Staggered reveal parent coordinates
+  const containerVariants: Variants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  // Blur Reveal animation variant
+  const blurRevealVariants: Variants = {
+    hidden: { opacity: 0, y: 20, filter: "blur(6px)" },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+    },
+  };
+
   return (
-    <section className="relative flex flex-col justify-center min-h-[85vh] py-16 px-6 overflow-hidden md:px-12 max-w-6xl mx-auto border-b border-border/40">
-      {/* Decorative Interactive Radial Glow */}
-      <div className="absolute inset-0 -z-10 pointer-events-none opacity-20 dark:opacity-30">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-primary/20 blur-[100px] animate-pulse-slow" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
-      </div>
-
-      {/* Floating Status HUD Nav Pill */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between w-full gap-4 mb-12 no-print">
-        <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-card border border-border text-sm font-mono tracking-tight shadow-sm">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
-          </span>
-          <span className="text-muted-foreground">
-            Available for <span className="text-foreground font-medium">Winter 2026 / Summer 2027</span> Internships
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3 text-xs text-muted-foreground font-mono">
-          <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 text-[10px] font-medium text-muted-foreground opacity-100">
-            <span className="text-xs">⌘</span>K
-          </kbd>
-          <span className="hidden sm:inline-block">/</span>
-          <div className="flex items-center gap-1.5">
-            <MapPin className="h-3 w-3" />
-            <span>New Delhi, India</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Text Presentation Area */}
-      <div className="max-w-3xl">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+    <section
+      id="hero"
+      className="relative flex flex-col justify-center items-center min-h-[92vh] lg:h-screen w-full px-6 py-20 lg:py-0 overflow-hidden bg-transparent border-b border-border/40 select-none"
+    >
+      
+      {/* Centered Content Stack */}
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="max-w-4xl mx-auto flex flex-col items-center justify-center text-center gap-6 z-10"
+      >
+        {/* Headline Name */}
+        <motion.h1
+          variants={blurRevealVariants}
+          className="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tighter leading-none heading-gradient py-1.5 select-text"
         >
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            Gopi Sardhana
-          </h1>
+          GOPI SARDHANA
+        </motion.h1>
+
+        {/* Professional Title */}
+        <motion.h2
+          variants={blurRevealVariants}
+          className="text-lg sm:text-xl lg:text-2xl font-medium tracking-tight text-[#CBD5E1] leading-normal max-w-3xl font-sans"
+        >
+          B.Tech CSE (Artificial Intelligence &amp; Data Science) | Software Developer | Generative AI Enthusiast | Full-Stack Developer
+        </motion.h2>
+
+        {/* Tagline */}
+        <motion.p
+          variants={blurRevealVariants}
+          className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-xl select-text"
+        >
+          Building intelligent software, data-driven applications, and modern web experiences that solve real-world problems.
+        </motion.p>
+
+        {/* Buttons Group */}
+        <motion.div
+          variants={blurRevealVariants}
+          className="flex flex-wrap justify-center items-center gap-3 mt-2 no-print"
+        >
+          <MagneticButton
+            onClick={handleScrollToProjects}
+            className="inline-flex items-center justify-center px-6 h-11 rounded-xl btn-primary-gradient text-xs uppercase tracking-wider shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]"
+          >
+            View Projects
+          </MagneticButton>
+
+          <MagneticButton
+            href="/Gopi_Sardhana_Resume.pdf"
+            download="Gopi_Sardhana_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl bg-[#0F172A]/80 border border-cyan-500/30 text-[#F8FAFC] font-medium text-xs uppercase tracking-wider hover:border-[#00F5FF] hover:text-[#00F5FF] hover:shadow-[0_0_20px_rgba(0,245,255,0.3)] active:scale-[0.98] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]"
+          >
+            <Download className="h-4 w-4 text-[#00F5FF]" />
+            <span>Download Resume</span>
+          </MagneticButton>
+
+          <MagneticButton
+            href="/Gopi_Sardhana_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl bg-[#0F172A]/40 border border-cyan-500/20 text-[#CBD5E1] hover:text-[#00F5FF] hover:border-[#00F5FF] hover:bg-[#0F172A]/80 hover:shadow-[0_0_20px_rgba(0,245,255,0.2)] font-medium text-xs uppercase tracking-wider active:scale-[0.98] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]"
+          >
+            <Eye className="h-4 w-4 text-[#3B82F6]" />
+            <span>View Resume</span>
+          </MagneticButton>
         </motion.div>
 
+        {/* Social Links Row */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
-          <h2 className="text-xl md:text-3xl font-medium text-muted-foreground mb-8 leading-relaxed">
-            AI Engineer &amp; Full Stack Developer.
-            <span className="block text-base md:text-lg font-normal text-muted-foreground/80 mt-2 font-mono">
-              3rd Year B.Tech Student in Artificial Intelligence &amp; Data Science.
-            </span>
-          </h2>
-        </motion.div>
-
-        {/* Primary Call-to-Actions (CTAs) */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="flex flex-wrap items-center gap-4 no-print"
+          variants={blurRevealVariants}
+          className="flex items-center justify-center gap-4 mt-2 no-print border-t border-cyan-500/20 pt-5 w-full max-w-md"
         >
           <a
-            href="/assets/resume.pdf"
-            download
-            className="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-md bg-primary text-primary-foreground font-medium text-sm hover:opacity-90 active:scale-[0.98] transition-all shadow-md"
+            href="https://github.com/gopisardhana4674-cloud"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 text-[#CBD5E1] hover:text-[#00F5FF] rounded-lg hover:bg-cyan-500/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]"
+            aria-label="GitHub Profile Link"
           >
-            <FileText className="h-4 w-4" />
-            <span>Download Resume</span>
+            <Github className="h-4.5 w-4.5" />
           </a>
-
+          <a
+            href="https://www.linkedin.com/in/gopi-sardhana"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 text-[#CBD5E1] hover:text-[#00F5FF] rounded-lg hover:bg-cyan-500/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]"
+            aria-label="LinkedIn Profile Link"
+          >
+            <Linkedin className="h-4.5 w-4.5" />
+          </a>
           <button
             onClick={handleCopyEmail}
-            className="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-md bg-secondary/40 border border-border text-foreground font-medium text-sm hover:bg-secondary/80 active:scale-[0.98] transition-all shadow-sm"
+            className="p-2 text-[#CBD5E1] hover:text-[#00F5FF] rounded-lg hover:bg-cyan-500/10 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F5FF]"
+            aria-label="Copy Email to Clipboard"
           >
-            <Mail className="h-4 w-4" />
-            <span>{copied ? "Copied!" : "Copy Email"}</span>
+            <Mail className="h-4.5 w-4.5" />
+            {copied && <span className="text-[10px] font-mono ml-1.5 text-[#00F5FF]">Copied!</span>}
           </button>
-
-          <div className="flex items-center gap-2 ml-2 border-l border-border/80 pl-4 py-1.5">
-            <a
-              href="https://github.com/gopisardhana"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary/40 transition-colors"
-              aria-label="GitHub profile link"
-            >
-              <Github className="h-4 w-4" />
-            </a>
-            <a
-              href="https://linkedin.com/in/gopisardhana"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary/40 transition-colors"
-              aria-label="LinkedIn profile link"
-            >
-              <Linkedin className="h-4 w-4" />
-            </a>
-          </div>
         </motion.div>
-      </div>
 
-      {/* Print Only Resume Layout Block */}
-      <div className="hidden print-only border border-black p-8 rounded-lg mt-8 font-serif">
-        <h1 className="text-3xl font-bold uppercase mb-2">Gopi Sardhana</h1>
-        <p className="text-sm font-mono text-gray-600 mb-4">
-          gopisardhana@gmail.com | New Delhi, India | B.Tech AI &amp; Data Science (2027)
-        </p>
-        <p className="leading-relaxed text-sm">
-          High-agency AI Engineer and Full Stack Developer. Specializing in machine learning systems integration,
-          data analysis pipeline workflows, and high-performance React architectures.
-        </p>
-      </div>
+      </motion.div>
+
+      {/* Elegant scroll indicator at bottom */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.4 }}
+        transition={{ delay: 1.0, duration: 0.5 }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 no-print"
+      >
+        <span className="text-[8px] font-mono tracking-widest text-zinc-500 uppercase">Scroll</span>
+        <div className="h-6 w-4 rounded-full border border-border/80 flex justify-center p-0.5">
+          <motion.div
+            className="h-1 w-1 rounded-full bg-zinc-400"
+            animate={{ y: [0, 6, 0] }}
+            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          />
+        </div>
+      </motion.div>
+
     </section>
   );
 }

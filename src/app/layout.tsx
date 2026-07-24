@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, Fira_Code } from "next/font/google";
+import { Inter, Sora, Fira_Code } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -16,11 +22,12 @@ const firaCode = Fira_Code({
 
 export const metadata: Metadata = {
   title: "Gopi Sardhana | AI & Software Engineer",
-  description: "B.Tech AI & Data Science student specializing in building production-ready deep learning models and full-stack software architectures.",
+  description: "B.Tech CSE (AI & DS) student specializing in Generative AI, Full-Stack Development, and intelligent software architectures.",
   authors: [{ name: "Gopi Sardhana" }],
+  keywords: ["AI Engineer", "Software Developer", "Generative AI", "Full Stack Developer", "PostgreSQL", "NestJS", "Python", "Gopi Sardhana"],
   openGraph: {
     title: "Gopi Sardhana | AI & Software Engineer",
-    description: "B.Tech AI & Data Science student. Deep learning, systems architectures, full-stack tools.",
+    description: "B.Tech CSE (AI & DS) student specializing in Generative AI and Full-Stack Software Development.",
     url: "https://gopisardhana.dev",
     siteName: "Gopi Sardhana Portfolio",
     locale: "en_US",
@@ -43,23 +50,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.documentElement.classList.add('dark')
-                } else {
-                  document.documentElement.classList.remove('dark')
-                }
+                document.documentElement.classList.add('dark')
               } catch (_) {}
             `,
           }}
         />
       </head>
-      <body className={`${inter.variable} ${firaCode.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${sora.variable} ${firaCode.variable} font-sans antialiased bg-[#0B0F19] text-[#F8FAFC]`}>
         {children}
       </body>
     </html>

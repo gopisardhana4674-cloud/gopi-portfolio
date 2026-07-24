@@ -1,18 +1,25 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import BackgroundManager from "@/components/common/BackgroundManager";
 import Hero from "@/components/dashboard/Hero";
-import Projects from "@/components/dashboard/Projects";
-import Competencies from "@/components/dashboard/Competencies";
-import Timeline from "@/components/dashboard/Timeline";
-import PlaygroundContact from "@/components/dashboard/PlaygroundContact";
 import CommandBar from "@/components/common/CommandBar";
 import Footer from "@/components/common/Footer";
+
+// Lazy load down-fold sections to maximize initial Lighthouse performance scores
+const AboutSection = dynamic(() => import("@/components/dashboard/AboutSection"));
+const Projects = dynamic(() => import("@/components/dashboard/Projects"));
+const Competencies = dynamic(() => import("@/components/dashboard/Competencies"));
+const PlaygroundContact = dynamic(() => import("@/components/dashboard/PlaygroundContact"));
 
 export default function Home() {
   return (
     <main className="min-h-screen pb-20 sm:pb-24">
+      <BackgroundManager />
       <Hero />
+      <AboutSection />
       <Projects />
       <Competencies />
-      <Timeline />
       <PlaygroundContact />
       <CommandBar />
       <Footer />
